@@ -59,7 +59,7 @@ app.use(
 const allowedOrigins = new Set(
   [
     ...ENV.CLIENT_URL.split(','),
-    'https://admin-panel-fawn-sigma-31.vercel.app',
+    'https://admin-vaidyacure.doktek.in',
     ...(IS_PRODUCTION ? [] : ['http://localhost:3000', 'http://localhost:3003', 'http://localhost:8081', 'http://localhost:19006']),
   ]
     .map((o) => o.trim().replace(/\/+$/, ''))
