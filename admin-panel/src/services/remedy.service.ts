@@ -18,12 +18,21 @@ export const remedyService = {
    * Fetch remedies for a category from MongoDB backend, with localStorage fallback/cache
    */
   async getRemedies(category: string): Promise<RemedyItem[]> {
+    return (await remedyService.getRemedyList(category)).items;
+  },
+
+  /**
+   * Remedies of a category, every status (the app only gets approved ones).
+   * `fromServer` is false when the server could not be reached and the copy
+   * saved in this browser is returned instead.
+   */
+  async getRemedyList(category: string): Promise<{ items: RemedyItem[]; fromServer: boolean }> {
     const storageKey = `vaidya_remedies_items_${category.toLowerCase()}`;
 
     // 1. Try to fetch from MongoDB Backend API
     try {
-      // fresh=1: the backend skips the CDN cache, so admins always see their latest edits
-      const res = await fetch(`${API_BASE}/remedies?category=${encodeURIComponent(category.toLowerCase())}&fresh=1`, {
+      // all=1: drafts and pending remedies too; fresh=1: the backend skips any cache, so admins always see their latest edits
+      const res = await fetch(`${API_BASE}/remedies?category=${encodeURIComponent(category.toLowerCase())}&all=1&fresh=1`, {
         headers: authHeaders(),
         cache: "no-store",
       });
@@ -37,7 +46,7 @@ export const remedyService = {
               localStorage.setItem(storageKey, JSON.stringify(items));
             } catch {}
           }
-          return items;
+          return { items, fromServer: true };
         }
       }
     } catch (err) {
@@ -49,12 +58,12 @@ export const remedyService = {
       try {
         const saved = localStorage.getItem(storageKey);
         if (saved) {
-          return JSON.parse(saved);
+          return { items: JSON.parse(saved), fromServer: false };
         }
       } catch {}
     }
 
-    return [];
+    return { items: [], fromServer: false };
   },
 
   /**

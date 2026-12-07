@@ -7,6 +7,7 @@ import { searchWeb } from '../services/search/webSearch.js';
 import { getAiSettings } from '../services/ai/configStore.js';
 import { WebSearchSettings } from '../models/WebSearchSettings.js';
 import { DAILY_TTL_MS, getClientIp, getDeviceId, incrementCounter, today } from '../services/rateLimit.js';
+import { addStat } from '../services/stats.js';
 
 const SearchQuery = z.object({
   q: z.string().trim().min(2, 'Please type at least 2 letters.').max(QUERY_MAX_LENGTH, 'Search is too long.'),
@@ -44,6 +45,7 @@ export const search = async (req: Request, res: Response): Promise<void> => {
     }
     const { q, mode, generic } = parsed.data;
     res.json({ status: 'success', data: await runSearch(q, mode, { generic, who: whoIs(req) }) });
+    addStat('searches');
   } catch (error) {
     console.error('[search] error:', error instanceof Error ? error.message : error);
     res.status(500).json({ status: 'error', message: 'Search failed. Please try again.' });
@@ -166,6 +168,7 @@ export const searchImage = async (req: Request, res: Response): Promise<void> =>
         message: outcome.candidates.length ? 'Tap the medicine name we read from your photo.' : messages[outcome.reason ?? 'not_found'],
       },
     });
+    addStat('searches');
   } catch (error) {
     console.error('[search] image error:', error instanceof Error ? error.message : error);
     res.status(500).json({ status: 'error', message: 'Could not read the photo. Please try again.' });

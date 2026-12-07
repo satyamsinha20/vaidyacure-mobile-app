@@ -18,7 +18,10 @@ import marketAdminRoutes from './routes/marketAdmin.routes.js';
 import { cronRouter, marketRouter } from './routes/market.routes.js';
 import settingsRoutes from './routes/settings.routes.js';
 import { adminContentRouter, appContentRouter } from './routes/content.routes.js';
+import dashboardRoutes from './routes/dashboard.routes.js';
 import { serverTiming } from './middleware/cache.middleware.js';
+import { trackAppUse } from './services/stats.js';
+import compression from 'compression';
 
 // Load environment configuration
 dotenv.config();
@@ -42,6 +45,14 @@ connectDB().catch(() => {});
 /* -------------------------------------------------------------------------- */
 // Security headers (API only: no HTML is served)
 app.use(helmet({ contentSecurityPolicy: { directives: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] } } }));
+
+// gzip: much smaller answers over slow phone networks (a remedies list shrinks about 10x).
+// The live-updates stream is never compressed, so each event arrives at once.
+app.use(
+  compression({
+    filter: (req, res) => (req.path === '/api/app/events' ? false : compression.filter(req, res)),
+  })
+);
 
 // CORS: only the admin panel may call the API from a browser. The mobile app is
 // not a browser (it sends no Origin header) and is unaffected by CORS.
@@ -102,6 +113,9 @@ app.use('/api', async (_req: Request, _res: Response, next: NextFunction) => {
   }
 });
 
+// Admin dashboard: app use per hour and active installs per month (requests from the mobile app)
+app.use('/api', trackAppUse);
+
 // System health check
 app.get('/api/health', (_req: Request, res: Response) => {
   res.json({
@@ -153,6 +167,9 @@ app.use('/api/cron', cronRouter);
 
 // Admin panel > Settings: SMTP, reminder URL and email texts
 app.use('/api/admin/settings', settingsRoutes);
+
+// Admin panel > Dashboard: cards and charts
+app.use('/api/admin/dashboard', dashboardRoutes);
 
 /* -------------------------------------------------------------------------- */
 /* ERROR HANDLING MIDDLEWARES                                                 */

@@ -2,10 +2,17 @@ import { Request, Response } from 'express';
 import { Remedy } from '../models/Remedy.js';
 import { notifyRemedyChange } from '../services/notifications.js';
 
+/**
+ * The mobile app only ever gets approved ("Verified") remedies. The admin panel asks
+ * with `all=1` to also see drafts and pending ones.
+ */
+const wantsAll = (req: Request) => req.query.all === '1';
+
 export const getRemedies = async (req: Request, res: Response): Promise<void> => {
   try {
     const { category } = req.query;
-    const filter = category ? { category: String(category).toLowerCase().trim() } : {};
+    const filter: Record<string, unknown> = category ? { category: String(category).toLowerCase().trim() } : {};
+    if (!wantsAll(req)) filter.status = 'Verified';
 
     // lean() returns plain objects, skipping Mongoose document hydration
     const remedies = await Remedy.find(filter).sort({ createdAt: -1 }).lean();
@@ -33,7 +40,7 @@ export const getRemedies = async (req: Request, res: Response): Promise<void> =>
 export const getRemedyById = async (req: Request, res: Response): Promise<void> => {
   try {
     const remedy = await Remedy.findById(req.params.id);
-    if (!remedy) {
+    if (!remedy || (!wantsAll(req) && remedy.status !== 'Verified')) {
       res.status(404).json({
         status: 'error',
         message: 'Remedy not found',

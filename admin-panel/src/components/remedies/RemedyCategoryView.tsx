@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import Link from "next/link";
 import { remedyService } from "@/services/remedy.service";
 import {
@@ -86,6 +86,24 @@ export default function RemedyCategoryView({ config }: RemedyCategoryViewProps) 
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
+  // True when the server could not be reached and the copy saved in this browser is shown
+  const [isOffline, setIsOffline] = useState(false);
+
+  // Fetch live shared catalog from MongoDB Backend (syncs across SuperAdmin, Moderator, Editor)
+  const loadItems = useCallback(() => {
+    remedyService
+      .getRemedyList(config.slug)
+      .then(({ items: data, fromServer }) => {
+        setItems(data);
+        setIsOffline(!fromServer);
+        setIsLoaded(true);
+      })
+      .catch(() => {
+        setIsOffline(true);
+        setIsLoaded(true);
+      });
+  }, [config.slug]);
+
   // Load the shared remedies for this category from the backend
   useEffect(() => {
     // 1. Instant load from local cache if available
@@ -97,17 +115,20 @@ export default function RemedyCategoryView({ config }: RemedyCategoryViewProps) 
       }
     } catch {}
 
-    // 2. Fetch live shared catalog from MongoDB Backend (syncs across SuperAdmin, Moderator, Editor)
-    remedyService
-      .getRemedies(config.slug)
-      .then((data) => {
-        setItems(data);
-        setIsLoaded(true);
-      })
-      .catch(() => {
-        setIsLoaded(true);
-      });
-  }, [config.slug]);
+    // 2. Then the latest list from the server
+    loadItems();
+
+    // 3. Coming back to this tab (e.g. after another admin edited something) shows the latest list without a reload
+    const onVisible = () => {
+      if (document.visibilityState === "visible") loadItems();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", loadItems);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", loadItems);
+    };
+  }, [config.slug, loadItems]);
 
   // Persist items on change
   const saveItems = (newItems: RemedyItem[]) => {
@@ -178,6 +199,15 @@ export default function RemedyCategoryView({ config }: RemedyCategoryViewProps) 
   return (
     <>
           <main className="flex-1 p-3 sm:p-4 lg:p-4.5 overflow-hidden flex flex-col max-w-[1520px] w-full mx-auto gap-2.5 sm:gap-3 h-full min-h-0">
+            {/* The server could not be reached: say so instead of quietly showing an old list */}
+            {isOffline && isLoaded && (
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-[12px] text-amber-800 shrink-0">
+                <span>Could not reach the server. This is the list saved in this browser and may be old.</span>
+                <button type="button" onClick={loadItems} className="font-bold text-amber-900 hover:underline shrink-0">
+                  Try again
+                </button>
+              </div>
+            )}
             {/* Header with Breadcrumb & Nature Heals Better Calligraphy */}
             <div className="flex items-start justify-between gap-4 shrink-0">
               <div>

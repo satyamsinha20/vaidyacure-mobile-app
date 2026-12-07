@@ -3,6 +3,8 @@
  * streamed (some providers drop long silent requests) and assembled here; the
  * caller always receives the complete text.
  */
+import { addStat } from '../stats.js';
+
 export interface ChatMessage {
   role: 'system' | 'user' | 'assistant';
   content: string;
@@ -127,6 +129,12 @@ export const createChatCompletion = async (
   } finally {
     clearTimeout(timer);
   }
+
+  // Admin dashboard: every finished call used AI credits, even one that was cut short
+  addStat('ai', {
+    value: Number(usage?.cost) || 0,
+    tokens: (Number(usage?.prompt_tokens) || 0) + (Number(usage?.completion_tokens) || 0),
+  });
 
   if (finishReason === 'length') throw new RetryableProviderError('Response was cut short');
   return { content, finishReason, usage, ms: Date.now() - started };

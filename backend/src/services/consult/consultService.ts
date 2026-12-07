@@ -14,6 +14,7 @@ import { findLibraryItems, keepOnlyLibraryRemedies, libraryPromptBlock } from '.
 import type { ChatMessage } from '../ai/llmClient.js';
 import { scrubVendorMentions } from '../ai/vendorGuard.js';
 import { DAILY_TTL_MS, incrementCounter, today } from '../rateLimit.js';
+import { addStat } from '../stats.js';
 import { randomToken, sha256 } from '../../utils/secretBox.js';
 import { DiagnosisModelOutputSchema, PatientSchema, type PatientInput } from '../diagnosis/schemas.js';
 import { ANALYSIS_TASK, CLINICAL_SYSTEM_PROMPT, buildPatientData } from '../diagnosis/prompts.js';
@@ -209,12 +210,14 @@ export const startConsultation = async (
       }
       throw error;
     }
+    addStat('diagnoses');
     return startedView(record);
   }
 
   const consultation = await Consultation.create(
     newConsultation(deviceId, runtime, settings, input.patient, { account: account?._id ?? null, unlock: doctor.tier === 'free' ? 'ads' : 'none' })
   );
+  addStat('diagnoses');
   return startedView(consultation);
 };
 
@@ -242,6 +245,7 @@ export const startBookedConsultation = async (
     await Booking.updateOne({ _id: booking._id, consultationId: record.publicId }, { $set: { status: 'confirmed', consultationId: '' } });
     throw error;
   }
+  addStat('diagnoses');
   return startedView(record);
 };
 
