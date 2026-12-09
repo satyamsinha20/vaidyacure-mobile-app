@@ -17,26 +17,31 @@ const monthLabel = (month: string, withYear = false) => `${MONTHS[Number(month.s
 const hourLabel = (hour: number) => `${hour % 12 === 0 ? 12 : hour % 12} ${hour < 12 ? 'AM' : 'PM'}`;
 const sinceText = (since: string | null) => (since ? `Counting since ${dayLabel(since)} ${since.slice(0, 4)}.` : 'Counting starts now.');
 
+// On a desktop screen (xl) a card shrinks or grows with the height left on the screen
 const Card: React.FC<{ className?: string; children: React.ReactNode }> = ({ className = '', children }) => (
-  <section className={`bg-white border border-[#E3ECE6] rounded-2xl p-4 sm:p-5 shadow-[0_1px_3px_rgba(0,0,0,0.03)] flex flex-col ${className}`}>{children}</section>
+  <section className={`bg-white border border-[#E3ECE6] rounded-2xl p-3.5 shadow-[0_1px_3px_rgba(0,0,0,0.03)] flex flex-col xl:min-h-0 xl:overflow-hidden ${className}`}>{children}</section>
 );
 
-const Header: React.FC<{ icon: React.ReactNode; title: string; subtitle: string; right?: React.ReactNode }> = ({ icon, title, subtitle, right }) => (
-  <div className="flex items-start justify-between gap-3 mb-3">
+/** `wrap`: the right side may move under the title on a narrow card */
+const Header: React.FC<{ icon: React.ReactNode; title: string; subtitle: string; right?: React.ReactNode; wrap?: boolean }> = ({ icon, title, subtitle, right, wrap = false }) => (
+  <div className={`flex ${wrap ? 'flex-wrap gap-y-2' : ''} items-start justify-between gap-x-3 mb-2 shrink-0`}>
     <div className="flex items-start gap-2.5 min-w-0">
-      <div className="w-9 h-9 rounded-xl bg-[#EBF7EE] text-[#16783F] flex items-center justify-center shrink-0">{icon}</div>
+      <div className="w-8 h-8 rounded-xl bg-[#EBF7EE] text-[#16783F] flex items-center justify-center shrink-0">{icon}</div>
       <div className="min-w-0">
-        <h3 className="text-[15px] font-bold text-gray-900 leading-tight">{title}</h3>
-        <p className="text-[11.5px] text-gray-500 mt-0.5">{subtitle}</p>
+        <h3 className="text-[14px] font-bold text-gray-900 leading-tight">{title}</h3>
+        <p className="text-[11px] text-gray-500 mt-0.5">{subtitle}</p>
       </div>
     </div>
     {right}
   </div>
 );
 
-/** What the bar under the pointer shows, written above the chart */
-const HoverLine: React.FC<{ text: string | null; fallback: string }> = ({ text, fallback }) => (
-  <p className="text-[11.5px] text-gray-500 h-4 mb-1.5 truncate">{text ?? fallback}</p>
+/** What the bar under the pointer shows, written above the chart (with an optional legend on the right) */
+const HoverLine: React.FC<{ text: string | null; fallback: string; extra?: React.ReactNode }> = ({ text, fallback, extra }) => (
+  <div className="flex items-center gap-3 h-4 mb-1 shrink-0">
+    <p className="flex-1 min-w-0 text-[11.5px] text-gray-500 truncate">{text ?? fallback}</p>
+    {extra}
+  </div>
 );
 
 /**
@@ -49,13 +54,13 @@ const Bars: React.FC<{
   labels: Array<string | null>;
   highlight?: number | null;
   onHover: (index: number | null) => void;
-  heightClass?: string;
-}> = ({ values, colors, labels, highlight = null, onHover, heightClass = 'h-40' }) => {
+}> = ({ values, colors, labels, highlight = null, onHover }) => {
   const totals = values.map((parts) => parts.reduce((a, b) => a + b, 0));
   const max = Math.max(...totals, 0);
   return (
-    <div onMouseLeave={() => onHover(null)}>
-      <div className={`relative ${heightClass} flex items-end gap-[3px] border-b border-[#E3ECE6]`}>
+    <div className="flex flex-col xl:flex-1 xl:min-h-0" onMouseLeave={() => onHover(null)}>
+      {/* Fixed height on small screens; on a desktop the bars take the card's free height */}
+      <div className="relative h-36 xl:h-auto xl:flex-1 xl:min-h-0 flex items-end gap-[3px] border-b border-[#E3ECE6]">
         {/* Guide lines */}
         {[0.25, 0.5, 0.75].map((f) => (
           <div key={f} className="absolute left-0 right-0 border-t border-dashed border-gray-100" style={{ bottom: `${f * 100}%` }} />
@@ -83,7 +88,7 @@ const Bars: React.FC<{
           );
         })}
       </div>
-      <div className="flex gap-[3px] mt-1.5">
+      <div className="flex gap-[3px] mt-1 shrink-0">
         {labels.map((label, i) => (
           <div key={i} className="flex-1 text-center text-[10px] text-gray-400 whitespace-nowrap overflow-visible">
             {label ?? ''}
@@ -95,7 +100,7 @@ const Bars: React.FC<{
 };
 
 const Empty: React.FC<{ text: string }> = ({ text }) => (
-  <div className="flex-1 min-h-40 flex items-center justify-center text-center text-[12.5px] text-gray-400 px-6">{text}</div>
+  <div className="flex-1 min-h-28 xl:min-h-0 flex items-center justify-center text-center text-[12.5px] text-gray-400 px-6">{text}</div>
 );
 
 /* -------------------------------------------------------------------------- */
@@ -227,43 +232,34 @@ const EarningsChart: React.FC<{ data: DashboardData['earnings'] }> = ({ data }) 
         icon={<IndianRupee className="w-[18px] h-[18px]" />}
         title="Earnings by Month"
         subtitle="VaidyaCure's income (as on the Earnings page) · last 12 months"
+        wrap
         right={
-          <select
-            value={filter}
-            onChange={(e) => setFilter(e.target.value as EarningsFilter)}
-            className="text-[12px] font-semibold text-gray-700 bg-white border border-gray-200 rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-emerald-600 cursor-pointer"
-            aria-label="Which earnings to show"
-          >
-            {FILTERS.map((f) => (
-              <option key={f.value} value={f.value}>
-                {f.label}
-              </option>
-            ))}
-          </select>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <div className="text-right">
+              <p className="text-xl font-extrabold text-gray-900 leading-none">{rupees(total)}</p>
+              <p className="text-[10.5px] text-gray-400 mt-1">in 12 months</p>
+            </div>
+            {current && (
+              <div className="text-right">
+                <p className="text-[14px] font-bold text-gray-800 leading-none">{rupees(amount(current.parts))}</p>
+                <p className="text-[10.5px] text-gray-400 mt-1">{monthLabel(current.month, true)} so far</p>
+              </div>
+            )}
+            <select
+              value={filter}
+              onChange={(e) => setFilter(e.target.value as EarningsFilter)}
+              className="text-[12px] font-semibold text-gray-700 bg-white border border-gray-200 rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-emerald-600 cursor-pointer"
+              aria-label="Which earnings to show"
+            >
+              {FILTERS.map((f) => (
+                <option key={f.value} value={f.value}>
+                  {f.label}
+                </option>
+              ))}
+            </select>
+          </div>
         }
       />
-      <div className="flex flex-wrap items-end gap-x-6 gap-y-1 mb-2">
-        <div>
-          <p className="text-2xl font-extrabold text-gray-900 leading-none">{rupees(total)}</p>
-          <p className="text-[10.5px] text-gray-400 mt-1">in 12 months</p>
-        </div>
-        {current && (
-          <div>
-            <p className="text-[15px] font-bold text-gray-800 leading-none">{rupees(amount(current.parts))}</p>
-            <p className="text-[10.5px] text-gray-400 mt-1">{monthLabel(current.month, true)} so far</p>
-          </div>
-        )}
-        {filter === 'both' && (
-          <div className="flex items-center gap-3 text-[11px] text-gray-500 ml-auto">
-            <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: WALLET_COLOR }} /> Wallet
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: DOCTOR_COLOR }} /> Doctor consultation
-            </span>
-          </div>
-        )}
-      </div>
       {total === 0 ? (
         <Empty text="No earnings in the last 12 months yet." />
       ) : (
@@ -277,13 +273,24 @@ const EarningsChart: React.FC<{ data: DashboardData['earnings'] }> = ({ data }) 
                 : null
             }
             fallback="Point at a month to see its amount."
+            extra={
+              filter === 'both' ? (
+                <div className="flex items-center gap-3 text-[11px] text-gray-500 shrink-0">
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: WALLET_COLOR }} /> Wallet
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: DOCTOR_COLOR }} /> Doctor consultation
+                  </span>
+                </div>
+              ) : undefined
+            }
           />
           <Bars
             values={rows.map((r) => r.parts)}
             colors={colors}
             labels={rows.map((r, i) => monthLabel(r.month, i === 0 || r.month.endsWith('-01')))}
             onHover={setHover}
-            heightClass="h-44"
           />
         </>
       )}
@@ -294,18 +301,22 @@ const EarningsChart: React.FC<{ data: DashboardData['earnings'] }> = ({ data }) 
 /* -------------------------------------------------------------------------- */
 /* LAYOUT                                                                     */
 /* -------------------------------------------------------------------------- */
+// On a desktop screen the two chart rows share the height left under the cards,
+// so the dashboard fits on one screen
+const GRID = 'grid grid-cols-1 xl:grid-cols-2 xl:grid-rows-2 gap-3 xl:flex-1 xl:min-h-0';
+
 export default function DashboardCharts({ data }: { data: DashboardData | null }) {
   if (!data) {
     return (
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+      <div className={GRID}>
         {[0, 1, 2].map((i) => (
-          <div key={i} className={`h-64 rounded-2xl bg-white border border-[#E3ECE6] animate-pulse ${i === 2 ? 'xl:col-span-2' : ''}`} />
+          <div key={i} className={`h-56 xl:h-auto rounded-2xl bg-white border border-[#E3ECE6] animate-pulse ${i === 2 ? 'xl:col-span-2' : ''}`} />
         ))}
       </div>
     );
   }
   return (
-    <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+    <div className={GRID}>
       <AiCreditsChart data={data.aiCredits} since={data.trackingSince} />
       <AppUsageChart data={data.appUsage} since={data.trackingSince} />
       <EarningsChart data={data.earnings} />

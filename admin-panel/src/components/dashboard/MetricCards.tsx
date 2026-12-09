@@ -37,7 +37,7 @@ interface MetricCardsProps {
 /** The six live numbers at the top of the dashboard */
 export default function MetricCards({ cards, initialTotalUsers }: MetricCardsProps) {
   return (
-    <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-2.5 sm:gap-3.5">
+    <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-2.5 sm:gap-3 shrink-0">
       {METRICS.map((metric) => {
         const Icon = metric.icon;
         const isPending = metric.id === 'pendingReviews';
@@ -48,12 +48,12 @@ export default function MetricCards({ cards, initialTotalUsers }: MetricCardsPro
         return (
           <div
             key={metric.id}
-            className={`p-3 sm:p-3.5 rounded-2xl flex items-center gap-2.5 sm:gap-3 transition-all duration-150 shadow-[0_1px_3px_rgba(0,0,0,0.03)] border ${
+            className={`px-3 py-2.5 rounded-2xl flex items-center gap-2.5 sm:gap-3 transition-all duration-150 shadow-[0_1px_3px_rgba(0,0,0,0.03)] border ${
               isPending ? 'bg-[#FEF6E9] border-[#F8DFC0]' : 'bg-white border-[#E3ECE6]'
             }`}
           >
             {/* Left Icon Square */}
-            <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl ${metric.iconBg} flex items-center justify-center shrink-0 shadow-2xs`}>
+            <div className={`w-9 h-9 rounded-xl ${metric.iconBg} flex items-center justify-center shrink-0 shadow-2xs`}>
               <Icon className={`w-4 h-4 sm:w-5 sm:h-5 ${metric.iconColor}`} />
             </div>
 
@@ -63,7 +63,7 @@ export default function MetricCards({ cards, initialTotalUsers }: MetricCardsPro
                 {metric.title}
               </p>
 
-              <h3 suppressHydrationWarning className="text-xl sm:text-[22px] font-extrabold text-gray-900 tracking-tight leading-tight">
+              <h3 suppressHydrationWarning className="text-xl font-extrabold text-gray-900 tracking-tight leading-tight">
                 {card ? card.value.toLocaleString('en-IN') : <span className="inline-block w-10 h-5 rounded bg-gray-100 animate-pulse align-middle" />}
               </h3>
 

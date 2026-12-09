@@ -105,7 +105,7 @@ export default function GreetingHeader({ adminUser }: GreetingHeaderProps) {
   const adminName = getFirstName(user.name);
 
   return (
-    <section className="w-full bg-transparent pt-1 pb-3 sm:py-2">
+    <section className="w-full bg-transparent shrink-0">
       <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 w-full">
         {/* ========================================================= */}
         {/* 1. LEFT: Leaf Icon + Greeting + Subtitle                  */}
@@ -191,7 +191,7 @@ export default function GreetingHeader({ adminUser }: GreetingHeaderProps) {
         {/* 2. CENTER: Pill Banner with Herbal Leaves & Quote         */}
         {/* ========================================================= */}
         <div className="w-full lg:w-auto flex-1 max-w-xl mx-auto lg:mx-4">
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#EAF5EF] via-[#F3F9F5] to-[#EBF6F0] border border-[#CCE3D4] shadow-[0_2px_8px_rgba(10,54,34,0.04)] px-4 sm:px-6 py-2 sm:py-2.5 flex items-center justify-center sm:justify-start min-h-[52px]">
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#EAF5EF] via-[#F3F9F5] to-[#EBF6F0] border border-[#CCE3D4] shadow-[0_2px_8px_rgba(10,54,34,0.04)] px-4 sm:px-6 py-2 flex items-center justify-center sm:justify-start min-h-[46px]">
             {/* Left Decorative Botanical Leaves Branch */}
             <div className="absolute left-0 top-0 bottom-0 w-28 sm:w-36 pointer-events-none overflow-hidden opacity-95">
               {/* Natural layered leaves SVG branch */}

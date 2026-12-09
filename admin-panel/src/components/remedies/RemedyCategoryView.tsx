@@ -64,6 +64,9 @@ export default function RemedyCategoryView({ config }: RemedyCategoryViewProps) 
   // View Details Modal state
   const [selectedViewItem, setSelectedViewItem] = useState<RemedyItem | null>(null);
 
+  // Rows ticked with the checkboxes
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
+
   // Filter & Search states
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("All Status");
@@ -177,6 +180,23 @@ export default function RemedyCategoryView({ config }: RemedyCategoryViewProps) 
       return matchesSearch && matchesStatus && matchesSymptom;
     });
   }, [items, searchQuery, statusFilter, symptomFilter]);
+
+  // The header checkbox ticks or clears every row the filters show
+  const selectedCount = filteredItems.filter((item) => selectedIds.has(item.id)).length;
+  const allSelected = filteredItems.length > 0 && selectedCount === filteredItems.length;
+  const toggleAll = () =>
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      filteredItems.forEach((item) => (allSelected ? next.delete(item.id) : next.add(item.id)));
+      return next;
+    });
+  const toggleOne = (id: string) =>
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
 
   // Unique symptoms list for filter dropdown
   const uniqueSymptoms = useMemo(() => {
@@ -530,7 +550,15 @@ export default function RemedyCategoryView({ config }: RemedyCategoryViewProps) 
                 <div className="col-span-1 flex items-center gap-2">
                   <input
                     type="checkbox"
-                    className="rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                    checked={allSelected}
+                    ref={(el) => {
+                      // Half-ticked when only some rows are ticked
+                      if (el) el.indeterminate = selectedCount > 0 && !allSelected;
+                    }}
+                    onChange={toggleAll}
+                    disabled={filteredItems.length === 0}
+                    aria-label={allSelected ? "Clear all rows" : "Select all rows"}
+                    className="rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer disabled:cursor-default"
                   />
                   <span className="text-gray-400">#</span>
                 </div>
@@ -555,11 +583,16 @@ export default function RemedyCategoryView({ config }: RemedyCategoryViewProps) 
                     return (
                       <div
                         key={item.id}
-                        className="px-4 py-2 text-xs text-gray-700 grid grid-cols-12 items-center gap-2 hover:bg-gray-50/70 transition-colors"
+                        className={`px-4 py-2 text-xs text-gray-700 grid grid-cols-12 items-center gap-2 transition-colors ${
+                          selectedIds.has(item.id) ? "bg-emerald-50/60" : "hover:bg-gray-50/70"
+                        }`}
                       >
                         <div className="col-span-1 flex items-center gap-2">
                           <input
                             type="checkbox"
+                            checked={selectedIds.has(item.id)}
+                            onChange={() => toggleOne(item.id)}
+                            aria-label={`Select ${item.name}`}
                             className="rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer"
                           />
                           <span className="text-gray-400 font-mono text-[11px]">
