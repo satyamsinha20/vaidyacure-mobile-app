@@ -73,9 +73,10 @@ export default function SettingsTab({ settings, onSaved, notify }: Props) {
             <option value="off">Off</option>
           </select>
         </Field>
-        <Field label="Ads for free AI doctors" hint="Test mode simulates ads (AdMob needs a store build).">
+        <Field label="Ads for free AI doctors" hint="Test: Google test ads. Live: real AdMob ads, counted only after Google confirms them (needs the new app build).">
           <select className={inputClass} value={form.adsMode} onChange={(e) => setForm({ ...form, adsMode: e.target.value as AiSettings["adsMode"] })}>
             <option value="test">Test mode</option>
+            <option value="live">Live (real AdMob ads)</option>
             <option value="disabled">Disabled</option>
           </select>
         </Field>

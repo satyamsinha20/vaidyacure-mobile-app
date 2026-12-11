@@ -86,7 +86,7 @@ export interface AiSettings {
   adUnlocksPerDevicePerDay: number;
   globalConsultsPerDay: number;
   walletEnabled: boolean;
-  adsMode: 'test' | 'disabled';
+  adsMode: 'test' | 'live' | 'disabled';
   /** Short AI answer above health search results */
   searchAiEnabled: boolean;
   searchAiModel: string;
