@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { APP_CONFIG, ROUTES } from './lib/constants';
+import { isPublicPage } from './lib/publicPages';
 
 /**
  * Routing guard (Next.js 16 "proxy", formerly middleware). It only decides
@@ -9,6 +10,9 @@ import { APP_CONFIG, ROUTES } from './lib/constants';
  */
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // About, Privacy Policy, Terms and Delete Account are open to everyone
+  if (isPublicPage(pathname)) return NextResponse.next();
   const token = request.cookies.get(APP_CONFIG.COOKIE_TOKEN_KEY)?.value;
   const isDoctor = request.cookies.get('vaidya_admin_role')?.value === 'doctor';
   const isLoginPage = pathname === ROUTES.LOGIN;

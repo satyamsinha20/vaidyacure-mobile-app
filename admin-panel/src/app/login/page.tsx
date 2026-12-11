@@ -14,7 +14,9 @@ import {
   Loader2,
   Leaf,
 } from "lucide-react";
+import Link from "next/link";
 import { authService } from "@/services/auth.service";
+import { PUBLIC_PAGES } from "@/lib/publicPages";
 import { ROUTES } from "@/lib/constants";
 
 // useSearchParams() needs a Suspense boundary, otherwise `next build` fails to prerender /login
@@ -211,6 +213,19 @@ function LoginForm() {
             </form>
           )}
         </div>
+
+        {/* Public pages of the app's website */}
+        <nav className="mt-5 flex flex-wrap justify-center gap-2">
+          {PUBLIC_PAGES.map((page) => (
+            <Link
+              key={page.href}
+              href={page.href}
+              className="px-3 py-1.5 rounded-full bg-white border border-[#E2ECE5] text-[11px] font-semibold text-gray-600 hover:text-emerald-700 hover:border-emerald-300 transition-colors"
+            >
+              {page.label}
+            </Link>
+          ))}
+        </nav>
       </div>
     </main>
   );
