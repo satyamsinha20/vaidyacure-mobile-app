@@ -18,6 +18,7 @@ router.use(authenticatePatient);
 router.post('/auth/logout', patient.logout);
 router.get('/me', patient.getMe);
 router.put('/me', patient.updateMe);
+router.delete('/me', patient.deleteMe);
 
 router.get('/wallet', patient.getWallet);
 router.post('/wallet/topups', patient.addTopup);

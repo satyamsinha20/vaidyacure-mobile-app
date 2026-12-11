@@ -31,6 +31,7 @@ import { ChatMessageSchema, getMessages, postMessage } from '../services/marketp
 import { TopupSchema, requestTopup, topupView, walletOverview } from '../services/marketplace/wallet.js';
 import { getMarketplaceSettings } from '../services/marketplace/settings.js';
 import { maybeRunDueWork } from '../services/marketplace/tick.js';
+import { deletePatientAccount } from '../services/patient/deleteAccount.js';
 import { doctorCard, patientBookingView } from '../services/marketplace/views.js';
 
 const me = (req: PatientRequest) => req.patient!;
@@ -65,6 +66,12 @@ export const getMe = route(async (req: PatientRequest, res: Response) => {
 const ProfileSchema = z.object({
   name: z.string().trim().max(60).optional(),
   upiId: z.string().trim().regex(UPI_ID_PATTERN, 'UPI id looks wrong (e.g. name@okaxis)').or(z.literal('')).optional(),
+});
+
+/** The patient deletes their own account (from the app or the website) */
+export const deleteMe = route(async (req: PatientRequest, res: Response) => {
+  await deletePatientAccount(me(req)._id);
+  res.json({ status: 'success', message: 'Your account has been deleted.' });
 });
 
 export const updateMe = route(async (req: PatientRequest, res: Response) => {
