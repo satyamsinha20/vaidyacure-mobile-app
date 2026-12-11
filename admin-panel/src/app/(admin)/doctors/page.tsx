@@ -657,7 +657,10 @@ function RulesTab({ notify }: { notify: (m: string, k?: "success" | "error") => 
         onClick={async () => {
           setSaving(true);
           try {
-            setForm(await marketService.saveSettings(form));
+            // The payments switch is saved only in Settings > Payments
+            const rules = { ...form };
+            delete rules.paymentsEnabled;
+            setForm(await marketService.saveSettings(rules));
             notify("Rules saved. The app picks them up within a minute.");
           } catch (error) {
             notify(errorMessage(error), "error");

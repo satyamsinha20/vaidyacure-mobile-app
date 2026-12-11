@@ -10,6 +10,8 @@ const send = async <T,>(method: string, path: string, body: unknown = {}) =>
   apiRequest<Envelope<T>>(`${BASE}${path}`, { method, body: JSON.stringify(body) });
 
 export interface MarketSettings {
+  /** Off: wallet, premium AI doctors and real-doctor bookings are closed in the app (Settings > Payments) */
+  paymentsEnabled?: boolean;
   commissionPercent: number;
   upiId: string;
   upiName: string;
