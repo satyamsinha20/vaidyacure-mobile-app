@@ -15,7 +15,8 @@ export interface IAiSettings extends Document {
   globalConsultsPerDay: number;
   /** Premium AI doctors can be paid from the wallet */
   walletEnabled: boolean;
-  adsMode: 'test' | 'disabled';
+  /** test: Google test ads, counted on the app's word · live: real AdMob ads, counted only after Google confirms (SSV) · disabled */
+  adsMode: 'test' | 'live' | 'disabled';
   /** Short AI answer on top of health search results */
   searchAiEnabled: boolean;
   searchAiModel: string;
@@ -48,7 +49,7 @@ export const DEFAULT_AI_SETTINGS = {
   adUnlocksPerDevicePerDay: 2,
   globalConsultsPerDay: 500,
   walletEnabled: true,
-  adsMode: 'test' as const,
+  adsMode: 'test' as 'test' | 'live' | 'disabled',
   // Cheapest capable models on the gateway (about ₹0.004 and ₹0.011 per search answer)
   searchAiEnabled: true,
   searchAiModel: 'mistralai/mistral-nemo',
@@ -79,7 +80,7 @@ const AiSettingsSchema = new Schema<IAiSettings>(
     adUnlocksPerDevicePerDay: { type: Number, default: DEFAULT_AI_SETTINGS.adUnlocksPerDevicePerDay, min: 0, max: 50 },
     globalConsultsPerDay: { type: Number, default: DEFAULT_AI_SETTINGS.globalConsultsPerDay, min: 0, max: 100000 },
     walletEnabled: { type: Boolean, default: DEFAULT_AI_SETTINGS.walletEnabled },
-    adsMode: { type: String, enum: ['test', 'disabled'], default: 'test' },
+    adsMode: { type: String, enum: ['test', 'live', 'disabled'], default: 'test' },
     searchAiEnabled: { type: Boolean, default: DEFAULT_AI_SETTINGS.searchAiEnabled },
     searchAiModel: { type: String, default: DEFAULT_AI_SETTINGS.searchAiModel, trim: true, maxlength: 120 },
     searchAiFallbackModel: { type: String, default: DEFAULT_AI_SETTINGS.searchAiFallbackModel, trim: true, maxlength: 120 },

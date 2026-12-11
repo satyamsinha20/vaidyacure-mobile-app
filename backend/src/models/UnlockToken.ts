@@ -8,7 +8,7 @@ import mongoose, { Document, Schema, Model } from 'mongoose';
 export interface IUnlockToken extends Document {
   tokenHash: string;
   deviceId: string;
-  method: 'payment_test' | 'ads_test';
+  method: 'payment_test' | 'ads_test' | 'ads';
   usedAt: Date | null;
   expiresAt: Date;
   createdAt: Date;
@@ -18,7 +18,7 @@ const UnlockTokenSchema = new Schema<IUnlockToken>(
   {
     tokenHash: { type: String, required: true, unique: true },
     deviceId: { type: String, required: true },
-    method: { type: String, enum: ['payment_test', 'ads_test'], required: true },
+    method: { type: String, enum: ['payment_test', 'ads_test', 'ads'], required: true },
     usedAt: { type: Date, default: null },
     expiresAt: { type: Date, required: true },
   },

@@ -19,6 +19,7 @@ import { cronRouter, marketRouter } from './routes/market.routes.js';
 import settingsRoutes from './routes/settings.routes.js';
 import { adminContentRouter, appContentRouter } from './routes/content.routes.js';
 import dashboardRoutes from './routes/dashboard.routes.js';
+import adsRoutes from './routes/ads.routes.js';
 import { serverTiming } from './middleware/cache.middleware.js';
 import { trackAppUse } from './services/stats.js';
 import compression from 'compression';
@@ -137,6 +138,9 @@ app.use('/api/remedies', remedyRoutes);
 
 // Doctor consultations for the mobile app
 app.use('/api/consult', consultRoutes);
+
+// AdMob server-side verification callbacks (rewarded ads that unlock free AI doctors)
+app.use('/api/ads', adsRoutes);
 
 // AI Doctor configuration (admin panel, super admin only)
 app.use('/api/admin/ai', aiAdminRoutes);

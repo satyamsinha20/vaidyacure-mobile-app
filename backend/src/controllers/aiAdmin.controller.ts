@@ -398,7 +398,7 @@ const SettingsSchema = z.object({
   adUnlocksPerDevicePerDay: z.number().int().min(0).max(50),
   globalConsultsPerDay: z.number().int().min(0).max(100000),
   walletEnabled: z.boolean(),
-  adsMode: z.enum(['test', 'disabled']),
+  adsMode: z.enum(['test', 'live', 'disabled']),
   // Search AI (optional so older admin screens can still save the other settings)
   searchAiEnabled: z.boolean().optional(),
   searchAiModel: z.string().trim().min(3).max(120).regex(/^[\w.:/-]+$/, 'Invalid model id').optional(),

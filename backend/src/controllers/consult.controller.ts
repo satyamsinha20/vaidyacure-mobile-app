@@ -162,13 +162,14 @@ export const premiumPurchase = async (_req: Request, res: Response): Promise<voi
 };
 
 /**
- * @route   POST /api/consult/ads/reward  (TEST mode: no real ads yet) - unlocks a free AI doctor
+ * @route   POST /api/consult/ads/reward  - counts one watched ad; enough ads unlock a free AI doctor.
+ *          Live mode: body { nonce } of an ad Google confirmed (see /api/ads/admob-ssv).
  */
 export const premiumAdReward = async (req: Request, res: Response): Promise<void> => {
   try {
     const deviceId = requireDevice(req, res);
     if (!deviceId) return;
-    const data = await recordAdReward(deviceId);
+    const data = await recordAdReward(deviceId, req.body?.nonce);
     res.json({ status: 'success', data });
   } catch (error) {
     sendError(res, error);
