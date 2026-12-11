@@ -12,7 +12,7 @@ import { AppError, objectIdParam, publicIdParam } from '../http.js';
 import { sendMails } from '../email/mailer.js';
 import * as mails from '../email/templates.js';
 import { findSlot } from './availability.js';
-import { getMarketplaceSettings } from './settings.js';
+import { assertPaymentsOpen, getMarketplaceSettings } from './settings.js';
 import type { MarketplaceValues } from '../../models/MarketplaceSettings.js';
 import { refundAiBookingToWallet } from './wallet.js';
 
@@ -245,6 +245,7 @@ export const followUpStatus = (root: IBooking, s: MarketplaceValues, now = new D
 };
 
 export const createRealBooking = async (patient: IPatient, input: z.infer<typeof CreateBookingSchema>): Promise<IBooking> => {
+  await assertPaymentsOpen();
   const s = await getMarketplaceSettings();
   const now = new Date();
   const doctor = await Doctor.findById(input.doctorId);
@@ -325,6 +326,7 @@ export const createRealBooking = async (patient: IPatient, input: z.infer<typeof
 };
 
 export const submitBookingPayment = async (patient: IPatient, publicId: string, input: z.infer<typeof PaymentSchema>): Promise<IBooking> => {
+  await assertPaymentsOpen();
   const booking = await getPatientBooking(patient, publicId);
   if (booking.status !== 'awaiting_payment') {
     throw new AppError(409, `This booking is ${STATUS_LABELS[booking.status]}, so no payment is needed now.`, 'not_awaiting_payment');

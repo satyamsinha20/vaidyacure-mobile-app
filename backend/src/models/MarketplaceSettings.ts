@@ -2,6 +2,8 @@ import mongoose, { Document, Schema, Model } from 'mongoose';
 
 /** Rules for real-doctor bookings, payments, refunds and payouts (one document, key "global") */
 export const DEFAULT_MARKETPLACE = {
+  /** Off: wallet, premium AI doctors and real-doctor bookings are closed, and the UPI id is never sent */
+  paymentsEnabled: true,
   commissionPercent: 10,
   /** The admin's UPI id that patients pay to */
   upiId: '',
@@ -35,6 +37,7 @@ const d = DEFAULT_MARKETPLACE;
 const MarketplaceSettingsSchema = new Schema<IMarketplaceSettings>(
   {
     key: { type: String, required: true, unique: true, default: 'global' },
+    paymentsEnabled: { type: Boolean, default: d.paymentsEnabled },
     commissionPercent: n(d.commissionPercent, 0, 100),
     upiId: { type: String, default: '', trim: true, maxlength: 64 },
     upiName: { type: String, default: d.upiName, trim: true, maxlength: 60 },

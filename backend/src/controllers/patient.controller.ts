@@ -29,7 +29,7 @@ import {
 import { AiBookingSchema, StartAiBookingSchema, createAiBooking, startAiBooking } from '../services/marketplace/aiBookings.js';
 import { ChatMessageSchema, getMessages, postMessage } from '../services/marketplace/liveChat.js';
 import { TopupSchema, requestTopup, topupView, walletOverview } from '../services/marketplace/wallet.js';
-import { getMarketplaceSettings } from '../services/marketplace/settings.js';
+import { assertPaymentsOpen, getMarketplaceSettings, payToOrNull } from '../services/marketplace/settings.js';
 import { maybeRunDueWork } from '../services/marketplace/tick.js';
 import { deletePatientAccount } from '../services/patient/deleteAccount.js';
 import { doctorCard, patientBookingView } from '../services/marketplace/views.js';
@@ -83,10 +83,12 @@ export const updateMe = route(async (req: PatientRequest, res: Response) => {
 
 export const getWallet = route(async (req: PatientRequest, res: Response) => {
   const [wallet, settings] = await Promise.all([walletOverview(me(req)), getMarketplaceSettings()]);
-  res.json({ status: 'success', data: { ...wallet, payTo: { upiId: settings.upiId, upiName: settings.upiName } } });
+  res.json({ status: 'success', data: { ...wallet, paymentsEnabled: settings.paymentsEnabled, payTo: payToOrNull(settings) } });
 });
 
 export const addTopup = route(async (req: PatientRequest, res: Response) => {
+  // Closed answers first, whatever was sent
+  await assertPaymentsOpen();
   const input = parseInput(TopupSchema, req.body);
   const topup = await requestTopup(me(req), input);
   res.status(201).json({ status: 'success', message: 'Request sent. Money is added after VaidyaCure checks the payment.', data: topupView(topup) });
@@ -136,11 +138,12 @@ export const getBooking = route(async (req: PatientRequest, res: Response) => {
 });
 
 export const createBooking = route(async (req: PatientRequest, res: Response) => {
+  await assertPaymentsOpen();
   const input = parseInput(CreateBookingSchema, req.body);
   const booking = await createRealBooking(me(req), input);
   const settings = await getMarketplaceSettings();
   const [view] = await decorate([booking]);
-  res.status(201).json({ status: 'success', data: { booking: view, payTo: { upiId: settings.upiId, upiName: settings.upiName } } });
+  res.status(201).json({ status: 'success', data: { booking: view, payTo: payToOrNull(settings) } });
 });
 
 export const createAiDoctorBooking = route(async (req: PatientRequest, res: Response) => {
@@ -151,6 +154,7 @@ export const createAiDoctorBooking = route(async (req: PatientRequest, res: Resp
 });
 
 export const payBooking = route(async (req: PatientRequest, res: Response) => {
+  await assertPaymentsOpen();
   const input = parseInput(PaymentSchema, req.body);
   const booking = await submitBookingPayment(me(req), parseInput(publicIdParam, req.params.id), input);
   const [view] = await decorate([booking]);

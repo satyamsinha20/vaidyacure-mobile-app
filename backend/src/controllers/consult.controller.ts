@@ -15,6 +15,7 @@ import {
 } from '../services/consult/consultService.js';
 import { recordAdReward } from '../services/consult/premiumService.js';
 import { getClientIp, getDeviceId } from '../services/rateLimit.js';
+import { getMarketplaceSettings } from '../services/marketplace/settings.js';
 
 const sendError = (res: Response, error: unknown): void => sendAppError(res, error, 'consult');
 
@@ -43,7 +44,7 @@ const requireConsultationId = (req: Request, res: Response): string | null => {
  */
 export const getDoctors = async (_req: Request, res: Response): Promise<void> => {
   try {
-    const [doctors, settings] = await Promise.all([listPublicDoctors(), getAiSettings()]);
+    const [doctors, settings, market] = await Promise.all([listPublicDoctors(), getAiSettings(), getMarketplaceSettings()]);
     const now = new Date();
     const defaultMinutes = Math.max(1, Math.round(settings.consultationSeconds / 60));
     res.json({
@@ -68,6 +69,7 @@ export const getDoctors = async (_req: Request, res: Response): Promise<void> =>
           consultationSeconds: settings.consultationSeconds,
           maxUserMessages: settings.maxUserMessages,
           walletEnabled: settings.walletEnabled,
+          paymentsEnabled: market.paymentsEnabled,
           adsMode: settings.adsMode,
         },
       },

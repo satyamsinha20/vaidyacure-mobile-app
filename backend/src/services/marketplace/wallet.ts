@@ -7,6 +7,7 @@ import { formatInr, paiseToRupees, rupeesToPaise } from '../../utils/money.js';
 import { withTransaction } from '../db/transaction.js';
 import { AppError } from '../http.js';
 import { incrementCounter } from '../rateLimit.js';
+import { assertPaymentsOpen } from './settings.js';
 import { sendMails } from '../email/mailer.js';
 import { topupApprovedMail, topupRejectedMail } from '../email/templates.js';
 
@@ -72,6 +73,7 @@ export const refundAiBookingToWallet = async (booking: IBooking): Promise<void> 
 /* PATIENT                                                                    */
 /* -------------------------------------------------------------------------- */
 export const requestTopup = async (patient: IPatient, input: z.infer<typeof TopupSchema>) => {
+  await assertPaymentsOpen();
   const hour = Math.floor(Date.now() / 3_600_000);
   if ((await incrementCounter(`topup:req:${patient._id}:${hour}`, 2 * 3_600_000)) > 10) {
     throw new AppError(429, 'Too many requests. Please try again later.', 'rate_limited');

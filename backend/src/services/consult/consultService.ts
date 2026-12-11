@@ -5,6 +5,7 @@ import { Booking, type IBooking } from '../../models/Booking.js';
 import { WalletTxn } from '../../models/Wallet.js';
 import type { IPatient } from '../../models/Patient.js';
 import { getAiSettings, getDoctorRuntime, type AiSettingsValues, type DoctorRuntime } from '../ai/configStore.js';
+import { PAYMENTS_CLOSED_MESSAGE, getMarketplaceSettings } from '../marketplace/settings.js';
 import { withTransaction } from '../db/transaction.js';
 import { debitWallet } from '../marketplace/wallet.js';
 import { isWithinHours, nextAvailableAt } from '../marketplace/availability.js';
@@ -149,6 +150,7 @@ export const startConsultation = async (
   // Checks that cost nothing come before any daily limit is used up
   if (doctor.tier === 'premium') {
     if (!settings.walletEnabled) throw new ConsultError(503, 'Premium consultations are not available right now.', 'premium_unavailable');
+    if (!(await getMarketplaceSettings()).paymentsEnabled) throw new ConsultError(503, PAYMENTS_CLOSED_MESSAGE, 'payments_closed');
     if (!account) throw new ConsultError(401, 'Please log in to pay from your wallet.', 'login_required');
     if (!input.payWithWallet) throw new ConsultError(402, 'This is a premium consultation. Please pay from your wallet.', 'premium_required');
     const retry = await findPaidRetry(account, input.requestId, deviceId);

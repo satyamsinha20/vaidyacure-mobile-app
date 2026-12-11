@@ -62,6 +62,7 @@ const ReasonSchema = z.object({ reason: z.string().trim().min(3, 'Write a short 
 /* SETTINGS, EMAIL, CRON                                                      */
 /* -------------------------------------------------------------------------- */
 const SettingsSchema = z.object({
+  paymentsEnabled: z.boolean().optional(),
   commissionPercent: z.number().min(0).max(100),
   upiId: z.string().trim().regex(UPI_ID_PATTERN, 'UPI id looks wrong (e.g. vaidyacure@okaxis)').or(z.literal('')),
   upiName: z.string().trim().min(2).max(60),

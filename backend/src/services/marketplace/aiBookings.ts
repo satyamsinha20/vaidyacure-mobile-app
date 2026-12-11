@@ -9,6 +9,7 @@ import { FREE_PRICE, rupeesToPaise } from '../../utils/money.js';
 import { DAY_MS, MINUTE_MS, addDaysToKey, istDateKey } from '../../utils/time.js';
 import { randomToken, sha256 } from '../../utils/secretBox.js';
 import { getAiSettings } from '../ai/configStore.js';
+import { assertPaymentsOpen } from './settings.js';
 import { withTransaction } from '../db/transaction.js';
 import { AppError, objectIdParam } from '../http.js';
 import { PatientSchema, type PatientInput } from '../diagnosis/schemas.js';
@@ -77,6 +78,7 @@ export const createAiBooking = async (patient: IPatient, deviceId: string | unde
     throw new AppError(402, `Watch ${settings.adsRequired} short ads to book this doctor.`, 'ads_required');
   }
   if (tier === 'premium' && !settings.walletEnabled) throw new AppError(503, 'Premium consultations are not available right now.');
+  if (tier === 'premium') await assertPaymentsOpen();
 
   // Retried premium booking (same requestId): return the booking that was already paid for
   if (tier === 'premium' && input.requestId) {

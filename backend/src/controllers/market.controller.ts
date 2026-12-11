@@ -4,7 +4,7 @@ import { isDateKey, istDateKey } from '../utils/time.js';
 import { safeEqualHex, sha256 } from '../utils/secretBox.js';
 import { AppError, objectIdParam, parseInput, route } from '../services/http.js';
 import { doctorSlots, listBookableDoctors } from '../services/marketplace/doctors.js';
-import { getMarketplaceSettings } from '../services/marketplace/settings.js';
+import { getMarketplaceSettings, payToOrNull } from '../services/marketplace/settings.js';
 import { runDueWork } from '../services/marketplace/tick.js';
 
 /* -------------------------------------------------------------------------- */
@@ -26,7 +26,8 @@ export const getInfo = route(async (_req: Request, res: Response) => {
   res.json({
     status: 'success',
     data: {
-      payTo: { upiId: s.upiId, upiName: s.upiName },
+      paymentsEnabled: s.paymentsEnabled,
+      payTo: payToOrNull(s),
       commissionPercent: s.commissionPercent,
       paymentWindowMinutes: s.paymentWindowMinutes,
       minLeadMinutes: s.minLeadMinutes,
